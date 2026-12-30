@@ -1,0 +1,17 @@
+{
+  "Name": "role-lab-helpdesk-vm-restart-start-stop",
+  "Description": "Allows Tier III help desk staff to read, start, restart, and stop (deallocate) VMs for troubleshooting.",
+  "Actions": [
+    "Microsoft.Compute/virtualMachines/read",
+    "Microsoft.Compute/virtualMachines/instanceView/read",
+    "Microsoft.Compute/virtualMachines/deallocate/action",
+    "Microsoft.Compute/virtualMachines/restart/action",
+    "Microsoft.Compute/virtualMachines/start/action",
+    "Microsoft.Resources/subscriptions/resourceGroups/read"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "AssignableScopes": [
+    "/subscriptions/<subscription-id>/resourceGroups/rg-lab-nonprod-eastus"
+  ]
+}

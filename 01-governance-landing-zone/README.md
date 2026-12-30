@@ -1,7 +1,7 @@
 # Project 1: Governance Landing Zone
 
 **Exam domain:** AZ-104 Domain 1, Manage Azure Identities and Governance
-**Status:** In progress (Phases 0-5 done; Phase 6, final verification and publishing, is next)
+**Status:** Complete (Phases 0-6 done; verified and published 2026-12-29)
 **Last updated:** 2026-12-29
 
 > Subscription ID, tenant ID, email, tenant domain and object IDs are not included; commands use `<placeholders>` or the `$sub` variable. Screenshots and raw CLI output must be redacted before they are added to the repo.
@@ -22,6 +22,19 @@ A small healthcare org needs a governed Azure environment before any workloads l
 | Policy | 2 allowed-locations assignments + initiative `init-lab-tagging`, all at `mg-lab` |
 | Custom RBAC role | `role-lab-helpdesk-vm-restart-start-stop`, tested with a real test user |
 | Resource lock | `lock-lab-rg-cant-delete` (CanNotDelete) on `rg-lab-nonprod-eastus` |
+
+## Evidence index
+Sanitized command output (subscription ID, tenant ID, email, tenant domain and object IDs replaced with `<placeholders>`) is in the `evidence/` folder next to this README. Portal screenshots are embedded in the Phase 4 section.
+
+| File | Proves |
+|---|---|
+| `evidence/01-management-groups.txt` | `mg-lab` with `mg-lab-prod` and `mg-lab-nonprod` beneath it, and the subscription under nonprod |
+| `evidence/02-budget.txt` | `budget-sub-25usd-monthly`: $25, monthly, five notifications |
+| `evidence/03-policy-assignments.txt` | Three assignments at `mg-lab`, all enforcement `Default`; none left at `mg-lab-nonprod`; the initiative has a managed identity |
+| `evidence/04-policy-initiative.txt` | `init-lab-tagging` exists with 6 policies |
+| `evidence/05-custom-role-and-rbac.txt` | The custom role (6 actions, 0 NotActions, 0 DataActions) and the only role assignment left at `mg-lab-nonprod` (Owner) |
+| `evidence/06-resource-lock-tests.txt` | The lock tests: `CanNotDelete` blocks deletes, `ReadOnly` blocks writes, both locks had to be removed before the delete worked |
+| `evidence/07-final-clean-state.txt` | Final state: one `CanNotDelete` lock, an empty resource group, no leftover role assignments, one resource group in the subscription |
 
 ## Phase 0: Budget alert (DONE)
 **Design:** `budget-sub-25usd-monthly` at **subscription scope**. $25/month, monthly reset. Notifications: Actual at 50/80/100% and Forecasted at 100/105%, emailing the owner. Action Group intentionally empty for now.
@@ -214,6 +227,25 @@ Two CLI quirks: `az vm list-skus --size <exact name>` returned empty even for va
 | 5 | Delete the VM | Blocked | Blocked | No `delete` action in the JSON; Azure denies whatever isn't granted |
 | 6 | Create a storage account | Blocked | Blocked, but by registration | The error was "Microsoft.Storage not registered ... you don't have permissions to register a resource provider". Registration happens at subscription scope, so the RG-scoped user can't do it. A create would also fail on `storageAccounts/write` (not granted). |
 
+**Evidence (screenshots, signed in as the test user; IDs, IP address and tenant details redacted)**
+
+Test 1: the VM is visible and running, and carries the three tags the initiative inherited from the resource group.
+
+![VM overview as the test user](evidence/evidence-test1-vm-overview.png)
+
+Test 5: deleting the VM is denied. The error names the missing action, `Microsoft.Compute/virtualMachines/delete`.
+
+![Delete VM denied](evidence/evidence-test5-delete-vm-denied.png)
+
+Test 6: creating a storage account is blocked because `Microsoft.Storage` is not registered and the test user can't register providers (registration needs subscription scope).
+
+![Storage account provider error](evidence/evidence-test6-storage-basics-provider-error.png)
+![Storage account validation failed](evidence/evidence-test6-storage-validation-failed.png)
+
+Test 7: the Connect page can't read the network interface, so the role needs `Microsoft.Network/networkInterfaces/read` for troubleshooting.
+
+![Connect blade denied](evidence/evidence-test7-connect-blade-denied.png)
+
 **Findings**
 - Least privilege works both ways: the role grants exactly the VM power actions and also hides networking details (the user saw limited VM info).
 - **Design decision:** the role *should* gain `Microsoft.Network/networkInterfaces/read` so Tier 3 staff can see a VM's network configuration while diagnosing. It is read-only, so it doesn't weaken the "can't create or delete" goal. The role JSON has **not been updated yet** (update with `az role definition update` as a follow-up; consider whether more network read actions are needed).
@@ -271,8 +303,14 @@ The first prediction on the VNet delete was wrong: it assumed an Owner could del
 - Locks apply to the management plane (verify on Learn), so they don't block data-plane operations in the same way.
 - Test destructive guardrails with a disposable resource, never the thing you are protecting.
 
-## Phase 6: Verify and publish (NEXT)
-Plan: a verification sweep of every deliverable (one command each); sanitize screenshots and CLI output (subscription ID, tenant ID, email, tenant domain, object IDs); create the GitHub repo `az104-labs/` with a `01-governance-landing-zone/` folder (README, role JSON, scripts, sanitized evidence) and a `.gitignore` for `*.tfstate*` and `.terraform/`; then a short LinkedIn post with one real lesson and the repo link.
+## Phase 6: Verify and publish (DONE)
+**Verification sweep:** one command per deliverable, all passed on 2026-12-29: management group tree (`mg-lab` > `mg-lab-prod`, `mg-lab-nonprod` > subscription), budget ($25 monthly, five notifications), exactly three policy assignments at `mg-lab` (all enforcement `Default`) and none left at `mg-lab-nonprod`, the `init-lab-tagging` initiative with 6 policies, the custom role (6 actions, 0 NotActions, 0 DataActions), the `CanNotDelete` lock on the resource group, and an empty resource group with no leftover role assignments. The output of each is in `evidence/` (see the Evidence index above).
+
+**Sanitizing before publishing:** subscription ID, tenant ID, email, tenant domain and object IDs were replaced with `<placeholders>` in the text evidence, and covered with solid black boxes in the screenshots (blur can sometimes be reversed). The staged files were searched for fragments of those values before the first commit. Git commits use a GitHub no-reply email address, because commit emails are public.
+
+**Publishing:** one repository (`az104-labs`) with a folder per project, a root README that indexes them, and a root `.gitignore` for Terraform state, keys and `.env` files. The role definition is saved as `role-lab-helpdesk.json` in this folder (with a `<subscription-id>` placeholder).
+
+**Git lessons from the first push:** the order is `init` (or `clone`) > `add` > `commit` > `push`; a remote can't be added before the repo exists; `README.MD` and `README.md` are different names to git, so the wrong case staged nothing and made an empty commit; run `git status` before every commit; `git grep --cached` searches exactly what is staged.
 
 ---
 
