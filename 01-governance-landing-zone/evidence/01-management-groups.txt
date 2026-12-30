@@ -1,0 +1,45 @@
+PS> az account management-group show --name mg-lab -e -r
+{
+  "children": [
+    {
+      "children": null,
+      "displayName": "mg-lab-prod",
+      "id": "/providers/Microsoft.Management/managementGroups/mg-lab-prod",
+      "name": "mg-lab-prod",
+      "type": "Microsoft.Management/managementGroups"
+    },
+    {
+      "children": [
+        {
+          "children": null,
+          "displayName": "Azure subscription 1",
+          "id": "/subscriptions/<subscription-id>",
+          "name": "<subscription-id>",
+          "type": "/subscriptions"
+        }
+      ],
+      "displayName": "mg-lab-nonprod",
+      "id": "/providers/Microsoft.Management/managementGroups/mg-lab-nonprod",
+      "name": "mg-lab-nonprod",
+      "type": "Microsoft.Management/managementGroups"
+    }
+  ],
+  "details": {
+    "managementGroupAncestors": null,
+    "managementGroupAncestorsChain": null,
+    "parent": {
+      "displayName": "Tenant Root Group",
+      "id": "/providers/Microsoft.Management/managementGroups/<tenant-id>",
+      "name": "<tenant-id>"
+    },
+    "path": null,
+    "updatedBy": "<object-id>",
+    "updatedTime": "2026-11-27T16:54:35.369825+00:00",
+    "version": 0
+  },
+  "displayName": "mg-lab",
+  "id": "/providers/Microsoft.Management/managementGroups/mg-lab",
+  "name": "mg-lab",
+  "tenantId": "<tenant-id>",
+  "type": "Microsoft.Management/managementGroups"
+}

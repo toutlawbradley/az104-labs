@@ -1,0 +1,14 @@
+PS> az lock list -g "rg-lab-nonprod-eastus" -o table                                                                                     
+Level         Name                     Notes                                                 ResourceGroup
+------------  -----------------------  ----------------------------------------------------  ---------------------
+CanNotDelete  lock-lab-rg-cant-delete  Safe-guard against accidental deletion of resources.  rg-lab-nonprod-eastus
+PS> az resource list -g rg-lab-nonprod-eastus -o table
+
+PS> az role assignment list --resource-group rg-lab-nonprod-eastus --query "[].{role:roleDefinitionName, type:principalType}" -o table
+
+PS> az role definition list --custom-role-only true --query "[].roleName" -o tsv
+role-lab-helpdesk-vm-restart-start-stop
+PS> az group list -o table
+Name                   Location    Status
+---------------------  ----------  ---------
+rg-lab-nonprod-eastus  eastus      Succeeded

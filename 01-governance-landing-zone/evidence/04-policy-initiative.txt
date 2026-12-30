@@ -1,0 +1,5 @@
+PS> az policy set-definition list --management-group mg-lab --query "[].{name:name, display:displayName, policies:length(policyDefinitions)}" -o table
+Name                                  Display                                                                                                                                      Policies
+------------------------------------  -------------------------------------------------------------------------------------------------------------------------------------------  ----------
+... (~200 built-in initiatives omitted) ...
+c4b4620e93a05289b67ae8d8              init-lab-tagging                                                                                                                             6

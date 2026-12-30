@@ -1,0 +1,57 @@
+PS> az lock create -n "lock-lab-rg-cant-delete" -g "rg-lab-nonprod-eastus" -t CanNotDelete
+{
+  "id": "/subscriptions/<subscription-id>/resourceGroups/rg-lab-nonprod-eastus/providers/Microsoft.Authorization/locks/lock-lab-rg-cant-delete",
+  "level": "CanNotDelete",
+  "name": "lock-lab-rg-cant-delete",
+  "notes": null,
+  "owners": null,
+  "resourceGroup": "rg-lab-nonprod-eastus",
+  "type": "Microsoft.Authorization/locks"
+}
+
+PS> az network vnet delete -g "rg-lab-nonprod-eastus" -n "vnet-lab-rg-nonprod-eastus"
+(ScopeLocked) The scope '/subscriptions/<subscription-id>/resourceGroups/rg-lab-nonprod-eastus/providers/Microsoft.Network/virtualNetworks/vnet-lab-rg-nonprod-eastus' cannot perform delete operation because following scope(s) are locked: '/subscriptions/<subscription-id>/resourceGroups/rg-lab-nonprod-eastus'. Please remove the lock and try again.
+Code: ScopeLocked
+
+# A second lock, ReadOnly, is added. Both are now on the group:
+PS> az lock list -g "rg-lab-nonprod-eastus" -o table
+Level         Name                     Notes                                             ResourceGroup
+------------  -----------------------  ------------------------------------------------  ---------------------
+CanNotDelete  lock-lab-rg-cant-delete  Unable to delete resources in the resource group  rg-lab-nonprod-eastus
+ReadOnly      lock-lab-rg-read-only    Allows only read access to resources              rg-lab-nonprod-eastus
+
+# With ReadOnly in place, creating a VNet is blocked ("write operation"):
+PS> az network vnet create -g "rg-lab-nonprod-eastus" -n "vnet-lab-nonprod-eastus" --address-prefix 10.0.0.0/16 --subnet-name "snet-lab-nonprod-eastus" --subnet-prefixes 10.0.0.0/24
+(ScopeLocked) The scope '/subscriptions/<subscription-id>/resourceGroups/rg-lab-nonprod-eastus/providers/Microsoft.Network/virtualNetworks/vnet-lab-nonprod-eastus' cannot perform write operation because following scope(s) are locked: '/subscriptions/<subscription-id>/resourceGroups/rg-lab-nonprod-eastus'. Please remove the lock and try again.
+Code: ScopeLocked
+
+# Editing the resource group itself is blocked too:
+PS> az group update -n "rg-lab-nonprod-eastus" --set tags.Environment="Production" tags.CostCenter="00123"
+(ScopeLocked) The scope '/subscriptions/sub/resourcegroups/rg-lab-nonprod-eastus' cannot perform write operation because following scope(s) are locked: '/subscriptions/sub/resourceGroups/rg-lab-nonprod-eastus'. Please remove the lock and try again.
+Code: ScopeLocked
+
+# Cleanup: remove ReadOnly, the delete is STILL blocked by CanNotDelete, then remove that lock too.
+PS> az lock delete -n "lock-lab-rg-read-only" -g "rg-lab-nonprod-eastus"
+PS> az lock list -g "rg-lab-nonprod-eastus" -o table
+Level         Name                     Notes                                             ResourceGroup
+------------  -----------------------  ------------------------------------------------  ---------------------
+CanNotDelete  lock-lab-rg-cant-delete  Unable to delete resources in the resource group  rg-lab-nonprod-eastus
+PS> az network vnet delete -g "rg-lab-nonprod-eastus" -n "vnet-lab-rg-nonprod-eastus"
+(ScopeLocked) The scope '/subscriptions/<subscription-id>/resourceGroups/rg-lab-nonprod-eastus/providers/Microsoft.Network/virtualNetworks/vnet-lab-rg-nonprod-eastus' cannot perform delete operation because following scope(s) are locked: '/subscriptions/<subscription-id>/resourceGroups/rg-lab-nonprod-eastus'. Please remove the lock and try again.
+Code: ScopeLocked
+PS> az lock delete -n "lock-lab-rg-cant-delete" -g "rg-lab-nonprod-eastus"
+PS> az lock list -g "rg-lab-nonprod-eastus" -o table
+PS> az network vnet delete -g "rg-lab-nonprod-eastus" -n "vnet-lab-rg-nonprod-eastus"
+PS> az network vnet list -g "rg-lab-nonprod-eastus" -o table
+
+# The CanNotDelete lock is re-created as the permanent guardrail, then given a note:
+PS> az lock create -n "lock-lab-rg-cant-delete" -g "rg-lab-nonprod-eastus" -t CanNotDelete
+{
+  "id": "/subscriptions/<subscription-id>/resourceGroups/rg-lab-nonprod-eastus/providers/Microsoft.Authorization/locks/lock-lab-rg-cant-delete",
+  "level": "CanNotDelete",
+  "name": "lock-lab-rg-cant-delete",
+  "notes": null,
+  "owners": null,
+  "resourceGroup": "rg-lab-nonprod-eastus",
+  "type": "Microsoft.Authorization/locks"
+}

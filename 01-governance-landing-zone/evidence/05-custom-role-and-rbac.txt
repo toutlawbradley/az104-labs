@@ -1,0 +1,17 @@
+PS> az role assignment list --scope /providers/Microsoft.Management/managementGroups/mg-lab-nonprod -o table                             
+Principal                                                      Role    Scope
+-------------------------------------------------------------  ------  ---------------------------------------------------------------
+<your-account>  Owner   /providers/Microsoft.Management/managementGroups/mg-lab-nonprod
+PS> az role assignment list --scope /providers/Microsoft.Management/managementGroups/mg-lab-nonprod --query "[].{role:roleDefinitionName, type:principalType, principal:principalName, id:id}" -o json
+[
+  {
+    "id": "/providers/Microsoft.Management/managementGroups/mg-lab-nonprod/providers/Microsoft.Authorization/roleAssignments/<role-assignment-id>",
+    "principal": "<your-account>",
+    "role": "Owner",
+    "type": "User"
+  }
+]
+PS> az role definition list --custom-role-only true --query "[].{name:roleName, actions:length(permissions[0].actions), notActions:length(permissions[0].notActions), dataActions:length(permissions[0].dataActions)}" -o table
+Name                                     Actions    NotActions    DataActions
+---------------------------------------  ---------  ------------  -------------
+role-lab-helpdesk-vm-restart-start-stop  6          0             0

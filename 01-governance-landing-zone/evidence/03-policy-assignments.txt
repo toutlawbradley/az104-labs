@@ -1,0 +1,41 @@
+PS> az policy assignment list --scope /providers/Microsoft.Management/managementGroups/mg-lab --query "[].{name:name, display:displayName, enforcement:enforcementMode, params:parameters}" -o json
+[
+  {
+    "display": "Allowed locations",
+    "enforcement": "Default",
+    "name": "a76b06cd93805c6f9d09dbfa",
+    "params": {
+      "listOfAllowedLocations": {
+        "value": [
+          "eastus"
+        ]
+      }
+    }
+  },
+  {
+    "display": "init-lab-tagging",
+    "enforcement": "Default",
+    "name": "6e5e41405a035f61a6e74c86",
+    "params": {}
+  },
+  {
+    "display": "Allowed locations for resource groups",
+    "enforcement": "Default",
+    "name": "06b595cd8d6758ad8871bc73",
+    "params": {
+      "listOfAllowedLocations": {
+        "value": [
+          "eastus"
+        ]
+      }
+    }
+  }
+]
+PS> az policy assignment list --scope /providers/Microsoft.Management/managementGroups/mg-lab-nonprod --query "[].{name:name, display:displayName, params:parameters}" -o json                     
+[]
+PS> az policy assignment list --scope /providers/Microsoft.Management/managementGroups/mg-lab --query "[].{name:name, display:displayName, enforcement:enforcementMode, identity:identity.type}" -o table
+Name                      Display                                Enforcement    Identity
+------------------------  -------------------------------------  -------------  --------------
+a76b06cd93805c6f9d09dbfa  Allowed locations                      Default
+6e5e41405a035f61a6e74c86  init-lab-tagging                       Default        SystemAssigned
+06b595cd8d6758ad8871bc73  Allowed locations for resource groups  Default
